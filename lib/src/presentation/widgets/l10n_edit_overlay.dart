@@ -342,6 +342,12 @@ class _MovableState extends State<_Movable> {
               bottom: offset.dy,
               child: GestureDetector(
                 key: _childKey,
+                // Dragging only moves the toolbar out of the way, so it
+                // offers screen readers no scroll actions. Those gave the
+                // toolbar a semantics node that came and went, which broke
+                // Flutter's semantics tree (`!child.attached`) whenever
+                // the app's semantics changed under it.
+                excludeFromSemantics: true,
                 onPanStart: (_) => _dragged = offset,
                 onPanUpdate: (details) {
                   // Kept here as well: several updates can arrive before

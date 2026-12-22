@@ -1,3 +1,12 @@
+## 0.2.2
+
+- Fix an exception (`!child.attached`) thrown on every frame when the
+  editor was on, semantics were on (for example with a screen reader),
+  and the app's semantics changed, such as when a dropdown opened. The
+  drag that moves the toolbar no longer adds scroll actions for screen
+  readers. Those actions added a semantics node that triggered a Flutter
+  bug. The toolbar's buttons are still read out as before.
+
 ## 0.2.1
 
 - Pick mode stays on after editing a picked text, so the next text can be

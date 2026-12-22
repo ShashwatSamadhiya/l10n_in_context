@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n_in_context/l10n_in_context.dart';
@@ -176,6 +177,32 @@ void main() {
     );
     expect(screen.contains(toolbar.topLeft), isTrue);
     expect(screen.contains(toolbar.bottomRight), isTrue);
+  });
+
+  testWidgets('dragging the toolbar offers screen readers no actions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app());
+    await tester.pump();
+    access.grant(testEditor);
+    await tester.pumpAndSettle();
+
+    const dragActions = {
+      SemanticsAction.scrollLeft,
+      SemanticsAction.scrollRight,
+      SemanticsAction.scrollUp,
+      SemanticsAction.scrollDown,
+    };
+    SemanticsNode? node = tester.getSemantics(
+      find.byIcon(Icons.drag_indicator),
+    );
+    while (node != null) {
+      final actions = node.getSemanticsData().actions;
+      for (final action in dragActions) {
+        expect(actions & action.index, 0, reason: '$node offers $action');
+      }
+      node = node.parent;
+    }
   });
 
   testWidgets('All keys opens the key table only once', (tester) async {
